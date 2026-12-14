@@ -9,6 +9,14 @@ The SDK is following semantic versioning [Semantic Versioning 2.0.0](https://sem
 
 The key words **“MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL”** in this document are to be interpreted as described in [RFC 2119](https://tools.ietf.org/html/rfc2119).
 
+## [2.5.0]
+
+### Added
+- **Girocard (ZVT) data in TransactionResponse**:
+  - Added the optional `paymentProtocol` ("zvt" for girocard transactions, absent for ep2), `zvtTraceNumber`,
+    `zvtTerminalId` and `zvtReceiptNumber`. They are only set for girocard (ZVT) transactions and are separate
+    from the ep2 values such as `terminalId`.
+
 ## [2.3.0]
 
 ### Added

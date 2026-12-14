@@ -45,6 +45,10 @@ public final class TransactionResponse {
     private final String merchantReference;
     private final PaymentEntryMethod paymentEntryMethod;
     private final Integer transactionSyncNumber;
+    private final String paymentProtocol;
+    private final String zvtTraceNumber;
+    private final String zvtTerminalId;
+    private final String zvtReceiptNumber;
 
     public TransactionResponse(Transaction transaction, @NonNull State state, @NonNull ResultCode resultCode,
                                @Nullable String authorizationCode, @Nullable String authorizationResponseCode, @Nullable String transactionResult,
@@ -59,6 +63,33 @@ public final class TransactionResponse {
                                @Nullable String  cardAppId, @Nullable String amountTip,
                                @Nullable String panToken, @Nullable String orderId, @Nullable String merchantReference,
                                @Nullable PaymentEntryMethod paymentEntryMethod, @Nullable Integer transactionSyncNumber) {
+        this(transaction, state, resultCode, authorizationCode, authorizationResponseCode, transactionResult,
+                cardExpirationDate, cardSequenceNumber, dccTransactionAmount, dccTransactionCurrency,
+                cvm, amountRemaining, amountAuth, amountAuthCurrency, partialApprovalFlag, terminalId,
+                sequenceCount, transactionTime, reserveReference, acquirerId, receipts, cardNumber,
+                cardIssuingCountry, cardAppLabel, cardAppId, amountTip, panToken, orderId, merchantReference,
+                paymentEntryMethod, transactionSyncNumber, null, null, null, null);
+    }
+
+    /**
+     * Same as the other constructor, plus the girocard (ZVT) data. {@code paymentProtocol} is "zvt" for a girocard
+     * transaction and {@code null} for ep2. The ZVT values are separate from the ep2 values (e.g. {@code terminalId}).
+     */
+    public TransactionResponse(Transaction transaction, @NonNull State state, @NonNull ResultCode resultCode,
+                               @Nullable String authorizationCode, @Nullable String authorizationResponseCode, @Nullable String transactionResult,
+                               @Nullable String cardExpirationDate, @Nullable String cardSequenceNumber,
+                               @Nullable String dccTransactionAmount, @Nullable String dccTransactionCurrency,
+                               @Nullable String cvm, @Nullable String amountRemaining, @Nullable String amountAuth, @Nullable String amountAuthCurrency,
+                               @Nullable String partialApprovalFlag, @Nullable String terminalId,
+                               @Nullable String sequenceCount, @Nullable String transactionTime,
+                               @Nullable String reserveReference, @Nullable String acquirerId,
+                               @NonNull List<Receipt> receipts, @Nullable String cardNumber,
+                               @Nullable String cardIssuingCountry, @Nullable String cardAppLabel,
+                               @Nullable String  cardAppId, @Nullable String amountTip,
+                               @Nullable String panToken, @Nullable String orderId, @Nullable String merchantReference,
+                               @Nullable PaymentEntryMethod paymentEntryMethod, @Nullable Integer transactionSyncNumber,
+                               @Nullable String paymentProtocol, @Nullable String zvtTraceNumber,
+                               @Nullable String zvtTerminalId, @Nullable String zvtReceiptNumber) {
         this.transaction = transaction;
         this.state = requireNonNull(state, "state");
         this.resultCode = requireNonNull(resultCode, "resultCode");
@@ -90,6 +121,10 @@ public final class TransactionResponse {
         this.merchantReference = merchantReference;
         this.paymentEntryMethod = paymentEntryMethod;
         this.transactionSyncNumber = transactionSyncNumber;
+        this.paymentProtocol = paymentProtocol;
+        this.zvtTraceNumber = zvtTraceNumber;
+        this.zvtTerminalId = zvtTerminalId;
+        this.zvtReceiptNumber = zvtReceiptNumber;
     }
 
     @NonNull
@@ -232,6 +267,38 @@ public final class TransactionResponse {
         return transactionSyncNumber;
     }
 
+    /**
+     * @return "zvt" for a girocard (ZVT) transaction, {@code null} for ep2
+     */
+    @Nullable
+    public String getPaymentProtocol() {
+        return paymentProtocol;
+    }
+
+    /**
+     * @return the ZVT trace number, only set for girocard (ZVT) transactions
+     */
+    @Nullable
+    public String getZvtTraceNumber() {
+        return zvtTraceNumber;
+    }
+
+    /**
+     * @return the ZVT terminal ID, only set for girocard (ZVT) transactions. It is not the ep2 {@link #getTerminalId()}.
+     */
+    @Nullable
+    public String getZvtTerminalId() {
+        return zvtTerminalId;
+    }
+
+    /**
+     * @return the ZVT receipt number, only set for girocard (ZVT) transactions
+     */
+    @Nullable
+    public String getZvtReceiptNumber() {
+        return zvtReceiptNumber;
+    }
+
     public static class Builder {
         private Transaction transaction;
         private @NonNull State state;
@@ -264,6 +331,10 @@ public final class TransactionResponse {
         private String merchantReference;
         private PaymentEntryMethod paymentEntryMethod;
         private Integer transactionSyncNumber;
+        private String paymentProtocol;
+        private String zvtTraceNumber;
+        private String zvtTerminalId;
+        private String zvtReceiptNumber;
 
         public Builder(TransactionResponse transactionResponse) {
             this.transaction = transactionResponse.transaction;
@@ -297,6 +368,10 @@ public final class TransactionResponse {
             this.merchantReference = transactionResponse.merchantReference;
             this.paymentEntryMethod = transactionResponse.paymentEntryMethod;
             this.transactionSyncNumber = transactionResponse.transactionSyncNumber;
+            this.paymentProtocol = transactionResponse.paymentProtocol;
+            this.zvtTraceNumber = transactionResponse.zvtTraceNumber;
+            this.zvtTerminalId = transactionResponse.zvtTerminalId;
+            this.zvtReceiptNumber = transactionResponse.zvtReceiptNumber;
         }
 
         // Every Transaction Response must have at least those 4 parameters!
@@ -469,6 +544,26 @@ public final class TransactionResponse {
             return this;
         }
 
+        public Builder setPaymentProtocol(String paymentProtocol) {
+            this.paymentProtocol = paymentProtocol;
+            return this;
+        }
+
+        public Builder setZvtTraceNumber(String zvtTraceNumber) {
+            this.zvtTraceNumber = zvtTraceNumber;
+            return this;
+        }
+
+        public Builder setZvtTerminalId(String zvtTerminalId) {
+            this.zvtTerminalId = zvtTerminalId;
+            return this;
+        }
+
+        public Builder setZvtReceiptNumber(String zvtReceiptNumber) {
+            this.zvtReceiptNumber = zvtReceiptNumber;
+            return this;
+        }
+
         public Transaction getTransaction() {
             return transaction;
         }
@@ -541,6 +636,14 @@ public final class TransactionResponse {
 
         public Integer getTransactionSyncNumber() { return transactionSyncNumber; }
 
+        public String getPaymentProtocol() { return paymentProtocol; }
+
+        public String getZvtTraceNumber() { return zvtTraceNumber; }
+
+        public String getZvtTerminalId() { return zvtTerminalId; }
+
+        public String getZvtReceiptNumber() { return zvtReceiptNumber; }
+
         public TransactionResponse build() {
             return new TransactionResponse(this.transaction, this.state, this.resultCode,
                     this.authorizationCode, this.authorizationResponseCode, this.transactionResult,
@@ -550,7 +653,8 @@ public final class TransactionResponse {
                     this.terminalId, this.sequenceCount, this.transactionTime, this.reserveReference,
                     this.acquirerId, this.receipts, this.cardNumber, this.cardIssuingCountry,
                     this.cardAppLabel, this.cardAppId, this.amountTip, this.panToken,
-                    this.orderId, this.merchantReference, this.paymentEntryMethod, this.transactionSyncNumber
+                    this.orderId, this.merchantReference, this.paymentEntryMethod, this.transactionSyncNumber,
+                    this.paymentProtocol, this.zvtTraceNumber, this.zvtTerminalId, this.zvtReceiptNumber
             );
         }
     }
