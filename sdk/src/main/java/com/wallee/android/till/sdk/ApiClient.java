@@ -43,7 +43,7 @@ public class ApiClient {
     private static final String TAG = "ApiClient";
 
     private Messenger myService;
-    private ArrayList<Message> waitingMessages;
+    private final ArrayList<Message> waitingMessages = new ArrayList<>();
 
     private final Messenger callback;
     private ServiceConnection con = new ServiceConnection() {
@@ -77,7 +77,6 @@ public class ApiClient {
      */
     public ApiClient(ResponseHandler handler) {
         callback = new Messenger(handler);
-        this.waitingMessages = new ArrayList<>();
     }
 
     /**
@@ -366,14 +365,21 @@ public class ApiClient {
     }
 
     private void executeWaitingMessages() {
+        ArrayList<Message> pending = new ArrayList<>(waitingMessages);
+        waitingMessages.clear();
+
+        int sent = 0;
         try {
-            for (Message message: waitingMessages) {
+            for (Message message : pending) {
                 myService.send(message);
                 Log.d(TAG, "Message was sent successfully");
-                waitingMessages.remove(message);
+                sent++;
             }
         } catch (RemoteException e) {
             Log.e(TAG, "Failed to send message: ", e);
+        }
+        if (sent < pending.size()) {
+            waitingMessages.addAll(0, pending.subList(sent, pending.size()));
         }
     }
 }

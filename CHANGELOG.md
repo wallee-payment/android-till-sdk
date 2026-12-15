@@ -9,6 +9,13 @@ The SDK is following semantic versioning [Semantic Versioning 2.0.0](https://sem
 
 The key words **“MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL”** in this document are to be interpreted as described in [RFC 2119](https://tools.ietf.org/html/rfc2119).
 
+## [2.5.1]
+
+### Fixed
+- **Requests queued before the service connects**:
+  - Requests sent after `bind()` and before the service is connected are delivered when the connection is ready.
+  - The integrator app no longer crashes, and queued requests are no longer dropped.
+
 ## [2.5.0]
 
 ### Added
